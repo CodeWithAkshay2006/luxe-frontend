@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Profile | Luxury E-Commerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="../index.html" class="logo">LUXE ADMIN</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="add-product.html">Add Product</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="../index.html">View Site</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Admin Profile</h1>
+      
+      <div class="grid grid-2">
+        <div class="card" style="padding: 2rem;">
+          <h2 style="margin-bottom: 1.5rem; color: #0A1A44;">Personal Information</h2>
+          <div id="adminInfo"></div>
+        </div>
+
+        <div class="card" style="padding: 2rem;">
+          <h2 style="margin-bottom: 1.5rem; color: #0A1A44;">Admin Actions</h2>
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <a href="dashboard.html" class="btn" style="text-align: center;">Go to Dashboard</a>
+            <a href="add-product.html" class="btn-secondary btn" style="text-align: center;">Add New Product</a>
+            <a href="../index.html" class="btn-outline btn" style="text-align: center;">View Store Front</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 2rem; margin-top: 2rem;">
+        <h2 style="margin-bottom: 1.5rem; color: #0A1A44;">System Statistics</h2>
+        <div id="adminStats"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom"><p>&copy; 2024 LUXE Admin Panel. All rights reserved.</p></div>
+  </footer>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    if (!checkAdminAuth()) { window.location.href = '../login.html'; }
+
+    async function loadAdminProfile() {
+      const user = getUser();
+      const adminInfoContainer = document.getElementById('adminInfo');
+
+      adminInfoContainer.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem;">
+          <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #0A1A44, #C6A667); display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-user-shield" style="font-size: 2.5rem; color: white;"></i>
+          </div>
+          <div>
+            <h3 style="color: #0A1A44; margin-bottom: 0.5rem;">${user.fullName}</h3>
+            <p style="color: #C6A667; font-weight: 600;">Administrator</p>
+          </div>
+        </div>
+        <div style="border-top: 2px solid #f0f0f0; padding-top: 1.5rem;">
+          <p style="margin-bottom: 1rem;"><strong>Email:</strong> ${user.email}</p>
+          <p style="margin-bottom: 1rem;"><strong>Mobile:</strong> ${user.mobile}</p>
+          <p style="margin-bottom: 1rem;"><strong>Role:</strong> <span style="color: #C6A667; font-weight: 600;">Super Admin</span></p>
+          <p style="margin-bottom: 1rem;"><strong>Account ID:</strong> ${user._id}</p>
+        </div>
+      `;
+    }
+
+    async function loadAdminStats() {
+      const statsContainer = document.getElementById('adminStats');
+      statsContainer.innerHTML = '<div class="loader"></div>';
+
+      try {
+        const [productsData, ordersData, usersData] = await Promise.all([
+          API.getProducts(),
+          API.getAllOrders(),
+          API.getAllUsers()
+        ]);
+
+        const totalRevenue = ordersData.success ? ordersData.orders.reduce((sum, order) => sum + order.totalAmount, 0) : 0;
+        const pendingOrders = ordersData.success ? ordersData.orders.filter(o => o.status === 'Pending').length : 0;
+
+        statsContainer.innerHTML = `
+          <div class="grid grid-4">
+            <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, #0A1A44, #1a3366); border-radius: 10px; color: white;">
+              <i class="fas fa-box" style="font-size: 2.5rem; color: #C6A667; margin-bottom: 0.5rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 0.5rem; color: #C6A667;">${productsData.products?.length || 0}</h3>
+              <p>Total Products</p>
+            </div>
+            <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, #0A1A44, #1a3366); border-radius: 10px; color: white;">
+              <i class="fas fa-shopping-bag" style="font-size: 2.5rem; color: #C6A667; margin-bottom: 0.5rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 0.5rem; color: #C6A667;">${ordersData.orders?.length || 0}</h3>
+              <p>Total Orders</p>
+            </div>
+            <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, #0A1A44, #1a3366); border-radius: 10px; color: white;">
+              <i class="fas fa-clock" style="font-size: 2.5rem; color: #C6A667; margin-bottom: 0.5rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 0.5rem; color: #C6A667;">${pendingOrders}</h3>
+              <p>Pending Orders</p>
+            </div>
+            <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, #0A1A44, #1a3366); border-radius: 10px; color: white;">
+              <i class="fas fa-users" style="font-size: 2.5rem; color: #C6A667; margin-bottom: 0.5rem;"></i>
+              <h3 style="font-size: 2rem; margin-bottom: 0.5rem; color: #C6A667;">${usersData.users?.length || 0}</h3>
+              <p>Total Users</p>
+            </div>
+          </div>
+          <div style="margin-top: 2rem; padding: 2rem; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #C6A667;">
+            <h3 style="color: #0A1A44; margin-bottom: 1rem;">Total Revenue</h3>
+            <p style="font-size: 2.5rem; font-weight: 700; color: #C6A667;">${formatCurrency(totalRevenue)}</p>
+          </div>
+        `;
+      } catch (error) {
+        console.error('Error loading stats:', error);
+        statsContainer.innerHTML = '<p style="text-align: center; color: #666;">Error loading statistics</p>';
+      }
+    }
+
+    loadAdminProfile();
+    loadAdminStats();
+  </script>
+  <style>
+    @media (max-width: 768px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</body>
+</html>

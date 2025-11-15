@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart | Luxury E-Commerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="logo">LUXE</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html" class="nav-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" style="display: none;">0</span></a></li>
+        <li class="auth-links"></li>
+      </ul>
+      <div class="menu-toggle"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Shopping Cart</h1>
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 3rem;">
+        <div id="cartItems"></div>
+        <div>
+          <div class="card" id="cartSummary"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom"><p>&copy; 2024 LUXE. All rights reserved.</p></div>
+  </footer>
+
+  <script src="js/utils.js"></script>
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    if (!checkAuth()) window.location.href = 'login.html';
+
+    async function loadCart() {
+      const itemsContainer = document.getElementById('cartItems');
+      const summaryContainer = document.getElementById('cartSummary');
+      
+      itemsContainer.innerHTML = '<div class="loader"></div>';
+
+      try {
+        const data = await API.getCart();
+        if (data.success && data.cart && data.cart.items && data.cart.items.length > 0) {
+          const items = data.cart.items;
+          let total = 0;
+
+          itemsContainer.innerHTML = items.map(item => {
+            const subtotal = item.product.price * item.quantity;
+            total += subtotal;
+            return `
+              <div class="card" style="margin-bottom: 1.5rem; padding: 1.5rem; display: flex; gap: 1.5rem; align-items: center;">
+                <img src="${item.product.imageUrl}" style="width: 120px; height: 120px; object-fit: cover; border-radius: 10px;">
+                <div style="flex: 1;">
+                  <h3 style="color: #0A1A44; margin-bottom: 0.5rem;">${item.product.name}</h3>
+                  <p style="color: #C6A667; font-size: 1.2rem; font-weight: 600;">${formatCurrency(item.product.price)}</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                  <input type="number" value="${item.quantity}" min="1" max="${item.product.stock}" 
+                    onchange="updateQuantity('${item.product._id}', this.value)"
+                    style="width: 70px; padding: 8px; border: 2px solid #ddd; border-radius: 8px; text-align: center;">
+                </div>
+                <div>
+                  <p style="font-size: 1.3rem; font-weight: 600; color: #0A1A44;">${formatCurrency(subtotal)}</p>
+                  <button onclick="removeItem('${item.product._id}')" class="btn-outline btn" style="margin-top: 0.5rem; padding: 8px 16px;">Remove</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          summaryContainer.innerHTML = `
+            <h3 style="margin-bottom: 1.5rem; color: #0A1A44;">Order Summary</h3>
+            <div style="border-bottom: 2px solid #f0f0f0; padding-bottom: 1rem; margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Subtotal:</span>
+                <span style="font-weight: 600;">${formatCurrency(total)}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Shipping:</span>
+                <span style="color: #4CAF50; font-weight: 600;">Free</span>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 700; margin-bottom: 2rem;">
+              <span>Total:</span>
+              <span style="color: #C6A667;">${formatCurrency(total)}</span>
+            </div>
+            <a href="checkout.html" class="btn" style="width: 100%; display: block; text-align: center;">Proceed to Checkout</a>
+          `;
+        } else {
+          itemsContainer.innerHTML = '<p style="text-align: center;">Your cart is empty</p>';
+          summaryContainer.innerHTML = '<p style="text-align: center;">No items</p>';
+        }
+      } catch (error) {
+        itemsContainer.innerHTML = '<p style="text-align: center;">Error loading cart</p>';
+      }
+    }
+
+    async function updateQuantity(productId, quantity) {
+      try {
+        const data = await API.updateCartItem(productId, parseInt(quantity));
+        if (data.success) {
+          loadCart();
+          updateCartCount();
+        }
+      } catch (error) {
+        showNotification('Error updating quantity', 'error');
+      }
+    }
+
+    async function removeItem(productId) {
+      try {
+        const data = await API.removeFromCart(productId);
+        if (data.success) {
+          showNotification('Item removed from cart', 'success');
+          loadCart();
+          updateCartCount();
+        }
+      } catch (error) {
+        showNotification('Error removing item', 'error');
+      }
+    }
+
+    loadCart();
+  </script>
+  <style>
+    @media (max-width: 768px) {
+      .container > div { grid-template-columns: 1fr !important; }
+      .card > div { flex-direction: column !important; }
+    }
+  </style>
+</body>
+</html>

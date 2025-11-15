@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | Luxury E-Commerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="logo">LUXE</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html" class="nav-icon"><i class="fas fa-shopping-cart"></i><span class="cart-count" style="display: none;">0</span></a></li>
+        <li class="auth-links"></li>
+      </ul>
+      <div class="menu-toggle"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div id="productContainer" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom"><p>&copy; 2024 LUXE. All rights reserved.</p></div>
+  </footer>
+
+  <script src="js/utils.js"></script>
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    async function loadProduct() {
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get('id');
+      
+      if (!productId) {
+        window.location.href = 'products.html';
+        return;
+      }
+
+      const container = document.getElementById('productContainer');
+      container.innerHTML = '<div class="loader"></div>';
+
+      try {
+        const data = await API.getProduct(productId);
+        if (data.success && data.product) {
+          const p = data.product;
+          container.innerHTML = `
+            <div>
+              <img src="${p.imageUrl}" alt="${p.name}" style="width: 100%; border-radius: 15px; box-shadow: var(--shadow);">
+            </div>
+            <div>
+              <p style="color: #C6A667; font-size: 0.9rem; margin-bottom: 0.5rem;">${p.category}</p>
+              <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #0A1A44;">${p.name}</h1>
+              <p style="font-size: 2rem; color: #C6A667; font-weight: 700; margin-bottom: 1.5rem;">${formatCurrency(p.price)}</p>
+              <p style="color: #666; line-height: 1.8; margin-bottom: 2rem;">${p.description}</p>
+              <p style="margin-bottom: 1rem;"><strong>Stock:</strong> ${p.stock > 0 ? p.stock + ' available' : 'Out of stock'}</p>
+              <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem;">
+                <label style="font-weight: 600;">Quantity:</label>
+                <input type="number" id="quantity" value="1" min="1" max="${p.stock}" style="width: 80px; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+              </div>
+              <button onclick="addToCart()" class="btn" style="padding: 15px 50px; font-size: 1.1rem;" ${p.stock === 0 ? 'disabled' : ''}>
+                <i class="fas fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          `;
+        }
+      } catch (error) {
+        container.innerHTML = '<p style="text-align: center;">Error loading product</p>';
+      }
+    }
+
+    async function addToCart() {
+      if (!checkAuth()) return;
+      
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get('id');
+      const quantity = parseInt(document.getElementById('quantity').value);
+
+      try {
+        const data = await API.addToCart(productId, quantity);
+        if (data.success) {
+          showNotification('Product added to cart!', 'success');
+          updateCartCount();
+        } else {
+          showNotification(data.message || 'Failed to add to cart', 'error');
+        }
+      } catch (error) {
+        showNotification('Error adding to cart', 'error');
+      }
+    }
+
+    loadProduct();
+  </script>
+  <style>
+    @media (max-width: 768px) {
+      #productContainer { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</body>
+</html>

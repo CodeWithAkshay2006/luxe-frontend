@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Luxury E-Commerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="../index.html" class="logo">LUXE ADMIN</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="add-product.html">Add Product</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="../index.html">View Site</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">Admin Dashboard</h1>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-4" id="statsCards" style="margin-bottom: 3rem;"></div>
+
+      <!-- Tabs -->
+      <div style="margin-bottom: 2rem; border-bottom: 2px solid #f0f0f0;">
+        <button onclick="showTab('products')" id="tab-products" class="btn" style="margin-right: 1rem; border-radius: 0;">Products</button>
+        <button onclick="showTab('orders')" id="tab-orders" class="btn-secondary btn" style="margin-right: 1rem; border-radius: 0;">Orders</button>
+        <button onclick="showTab('users')" id="tab-users" class="btn-secondary btn" style="border-radius: 0;">Users</button>
+      </div>
+
+      <!-- Products Tab -->
+      <div id="products-content" class="tab-content">
+        <h2 style="margin-bottom: 1.5rem;">Manage Products</h2>
+        <div id="productsTable"></div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="orders-content" class="tab-content hidden">
+        <h2 style="margin-bottom: 1.5rem;">Manage Orders</h2>
+        <div id="ordersTable"></div>
+      </div>
+
+      <!-- Users Tab -->
+      <div id="users-content" class="tab-content hidden">
+        <h2 style="margin-bottom: 1.5rem;">All Users</h2>
+        <div id="usersTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom"><p>&copy; 2024 LUXE Admin Panel. All rights reserved.</p></div>
+  </footer>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    if (!checkAdminAuth()) { window.location.href = '../login.html'; }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+      document.getElementById(`${tabName}-content`).classList.remove('hidden');
+      
+      document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+        btn.className = btn.id === `tab-${tabName}` ? 'btn' : 'btn-secondary btn';
+        btn.style.marginRight = '1rem';
+        btn.style.borderRadius = '0';
+      });
+    }
+
+    async function loadStats() {
+      const statsContainer = document.getElementById('statsCards');
+      
+      try {
+        const [productsData, ordersData, usersData] = await Promise.all([
+          API.getProducts(),
+          API.getAllOrders(),
+          API.getAllUsers()
+        ]);
+
+        const totalRevenue = ordersData.success ? ordersData.orders.reduce((sum, order) => sum + order.totalAmount, 0) : 0;
+
+        statsContainer.innerHTML = `
+          <div class="card" style="text-align: center; padding: 2rem;">
+            <i class="fas fa-box" style="font-size: 3rem; color: #C6A667; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 2rem; color: #0A1A44;">${productsData.products?.length || 0}</h3>
+            <p style="color: #666;">Total Products</p>
+          </div>
+          <div class="card" style="text-align: center; padding: 2rem;">
+            <i class="fas fa-shopping-bag" style="font-size: 3rem; color: #C6A667; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 2rem; color: #0A1A44;">${ordersData.orders?.length || 0}</h3>
+            <p style="color: #666;">Total Orders</p>
+          </div>
+          <div class="card" style="text-align: center; padding: 2rem;">
+            <i class="fas fa-users" style="font-size: 3rem; color: #C6A667; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 2rem; color: #0A1A44;">${usersData.users?.length || 0}</h3>
+            <p style="color: #666;">Total Users</p>
+          </div>
+          <div class="card" style="text-align: center; padding: 2rem;">
+            <i class="fas fa-dollar-sign" style="font-size: 3rem; color: #C6A667; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 2rem; color: #0A1A44;">${formatCurrency(totalRevenue)}</h3>
+            <p style="color: #666;">Total Revenue</p>
+          </div>
+        `;
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    async function loadProducts() {
+      const container = document.getElementById('productsTable');
+      container.innerHTML = '<div class="loader"></div>';
+
+      try {
+        const data = await API.getProducts();
+        if (data.success && data.products && data.products.length > 0) {
+          container.innerHTML = `
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="background-color: #0A1A44; color: white;">
+                    <th style="padding: 1rem; text-align: left;">Image</th>
+                    <th style="padding: 1rem; text-align: left;">Name</th>
+                    <th style="padding: 1rem; text-align: left;">Category</th>
+                    <th style="padding: 1rem; text-align: left;">Price</th>
+                    <th style="padding: 1rem; text-align: left;">Stock</th>
+                    <th style="padding: 1rem; text-align: left;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${data.products.map(product => `
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                      <td style="padding: 1rem;"><img src="${product.imageUrl}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;"></td>
+                      <td style="padding: 1rem;">${product.name}</td>
+                      <td style="padding: 1rem;">${product.category}</td>
+                      <td style="padding: 1rem; color: #C6A667; font-weight: 600;">${formatCurrency(product.price)}</td>
+                      <td style="padding: 1rem;">${product.stock}</td>
+                      <td style="padding: 1rem;">
+                        <button onclick="editProduct('${product._id}')" class="btn" style="padding: 8px 16px; margin-right: 0.5rem;">Edit</button>
+                        <button onclick="deleteProduct('${product._id}')" class="btn-outline btn" style="padding: 8px 16px; border-color: #f44336; color: #f44336;">Delete</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          container.innerHTML = '<p style="text-align: center;">No products found. <a href="add-product.html">Add your first product</a></p>';
+        }
+      } catch (error) {
+        container.innerHTML = '<p style="text-align: center;">Error loading products</p>';
+      }
+    }
+
+    async function loadOrders() {
+      const container = document.getElementById('ordersTable');
+      container.innerHTML = '<div class="loader"></div>';
+
+      try {
+        const data = await API.getAllOrders();
+        if (data.success && data.orders && data.orders.length > 0) {
+          container.innerHTML = data.orders.map(order => `
+            <div class="card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+              <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; align-items: center;">
+                <div>
+                  <h3 style="color: #0A1A44;">Order #${order._id.slice(-8)}</h3>
+                  <p style="color: #666; font-size: 0.9rem;">Customer: ${order.user?.fullName || 'N/A'}</p>
+                  <p style="color: #666; font-size: 0.9rem;">${new Date(order.createdAt).toLocaleDateString()}</p>
+                </div>
+                <div>
+                  <p style="font-weight: 600; color: #C6A667;">${formatCurrency(order.totalAmount)}</p>
+                </div>
+                <div>
+                  <select onchange="updateOrderStatus('${order._id}', this.value)" class="form-select" style="padding: 8px;">
+                    <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                    <option value="Processing" ${order.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                    <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                    <option value="Delivered" ${order.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                    <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                  </select>
+                </div>
+                <div>
+                  <span style="padding: 6px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; 
+                    background-color: ${order.status === 'Delivered' ? '#4CAF50' : order.status === 'Cancelled' ? '#f44336' : '#C6A667'}; 
+                    color: white;">${order.status}</span>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          container.innerHTML = '<p style="text-align: center;">No orders yet</p>';
+        }
+      } catch (error) {
+        container.innerHTML = '<p style="text-align: center;">Error loading orders</p>';
+      }
+    }
+
+    async function loadUsers() {
+      const container = document.getElementById('usersTable');
+      container.innerHTML = '<div class="loader"></div>';
+
+      try {
+        const data = await API.getAllUsers();
+        if (data.success && data.users && data.users.length > 0) {
+          container.innerHTML = `
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                  <tr style="background-color: #0A1A44; color: white;">
+                    <th style="padding: 1rem; text-align: left;">Name</th>
+                    <th style="padding: 1rem; text-align: left;">Email</th>
+                    <th style="padding: 1rem; text-align: left;">Mobile</th>
+                    <th style="padding: 1rem; text-align: left;">Type</th>
+                    <th style="padding: 1rem; text-align: left;">Joined</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${data.users.map(user => `
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                      <td style="padding: 1rem;">${user.fullName}</td>
+                      <td style="padding: 1rem;">${user.email}</td>
+                      <td style="padding: 1rem;">${user.mobile}</td>
+                      <td style="padding: 1rem;">${user.isAdmin ? '<span style="color: #C6A667; font-weight: 600;">Admin</span>' : 'Customer'}</td>
+                      <td style="padding: 1rem;">${new Date(user.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          container.innerHTML = '<p style="text-align: center;">No users found</p>';
+        }
+      } catch (error) {
+        container.innerHTML = '<p style="text-align: center;">Error loading users</p>';
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Are you sure you want to delete this product?')) return;
+
+      try {
+        const data = await API.deleteProduct(id);
+        if (data.success) {
+          showNotification('Product deleted successfully', 'success');
+          loadProducts();
+          loadStats();
+        } else {
+          showNotification(data.message || 'Failed to delete product', 'error');
+        }
+      } catch (error) {
+        showNotification('Error deleting product', 'error');
+      }
+    }
+
+    function editProduct(id) {
+      window.location.href = `add-product.html?id=${id}`;
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      try {
+        const data = await API.updateOrderStatus(orderId, status);
+        if (data.success) {
+          showNotification('Order status updated', 'success');
+          loadOrders();
+        } else {
+          showNotification(data.message || 'Failed to update status', 'error');
+        }
+      } catch (error) {
+        showNotification('Error updating order status', 'error');
+      }
+    }
+
+    loadStats();
+    loadProducts();
+    loadOrders();
+    loadUsers();
+  </script>
+</body>
+</html>

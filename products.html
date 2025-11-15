@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | Luxury E-Commerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+  <style>
+    /* Hero Section Styles */
+    .products-hero {
+      background: linear-gradient(135deg, #0A1A44 0%, #1a2d5a 50%, #0A1A44 100%);
+      padding: 8rem 0 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .products-hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -50%;
+      width: 200%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(198, 166, 103, 0.1) 0%, transparent 70%);
+      animation: heroGlow 8s ease-in-out infinite;
+    }
+    @keyframes heroGlow {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      50% { transform: translateX(10%) rotate(5deg); }
+    }
+    .products-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 700;
+      color: #C6A667;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 2;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+      animation: fadeInUp 1s ease-out;
+    }
+    .products-hero p {
+      font-size: 1.2rem;
+      color: rgba(255,255,255,0.9);
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+      animation: fadeInUp 1s ease-out 0.2s both;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filter Section Styles */
+    .filters-section {
+      background: white;
+      padding: 3rem 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 70px;
+      z-index: 100;
+      animation: slideDown 0.8s ease-out;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .filter-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .filter-group {
+      position: relative;
+    }
+    .filter-group label {
+      display: block;
+      font-weight: 600;
+      color: #0A1A44;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    .filter-group input:focus,
+    .filter-group select:focus {
+      outline: none;
+      border-color: #C6A667;
+      box-shadow: 0 0 0 3px rgba(198, 166, 103, 0.1);
+      transform: translateY(-2px);
+    }
+    .filter-group i {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      color: #C6A667;
+      pointer-events: none;
+    }
+
+    /* Enhanced Product Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2.5rem;
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Enhanced Product Card */
+    .luxury-product-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      position: relative;
+      animation: fadeInScale 0.6s ease-out backwards;
+    }
+    .luxury-product-card:hover {
+      transform: translateY(-15px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(10, 26, 68, 0.15);
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.9) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .product-image-wrapper {
+      position: relative;
+      width: 100%;
+      height: 350px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+    }
+    .product-image-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to bottom, transparent 0%, rgba(10, 26, 68, 0.7) 100%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .luxury-product-card:hover .product-image-wrapper::after {
+      opacity: 1;
+    }
+    .product-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .luxury-product-card:hover .product-image-wrapper img {
+      transform: scale(1.1) rotate(2deg);
+    }
+    .product-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: linear-gradient(135deg, #C6A667, #d4b88a);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      z-index: 2;
+      box-shadow: 0 4px 15px rgba(198, 166, 103, 0.4);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .product-content {
+      padding: 1.8rem;
+      position: relative;
+    }
+    .product-category {
+      font-size: 0.85rem;
+      color: #C6A667;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .product-category::before {
+      content: '';
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(to right, #C6A667, transparent);
+    }
+    .product-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #0A1A44;
+      margin-bottom: 1rem;
+      line-height: 1.4;
+      min-height: 60px;
+    }
+    .product-price-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+    .product-price {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #C6A667;
+      font-family: 'Poppins', sans-serif;
+    }
+    .product-rating {
+      display: flex;
+      gap: 0.2rem;
+      color: #ffd700;
+    }
+    .product-actions {
+      display: flex;
+      gap: 0.8rem;
+    }
+    .btn-add-cart {
+      flex: 1;
+      background: linear-gradient(135deg, #0A1A44, #1a2d5a);
+      color: white;
+      border: none;
+      padding: 1rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-add-cart::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(198, 166, 103, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .btn-add-cart:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    .btn-add-cart:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(10, 26, 68, 0.3);
+    }
+    .btn-wishlist {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border: 2px solid #C6A667;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #C6A667;
+      font-size: 1.2rem;
+    }
+    .btn-wishlist:hover {
+      background: #C6A667;
+      color: white;
+      transform: scale(1.1) rotate(10deg);
+    }
+
+    /* Loading Animation */
+    .loader-container {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+    }
+    .luxury-loader {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(198, 166, 103, 0.2);
+      border-top-color: #C6A667;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    .empty-state i {
+      font-size: 5rem;
+      color: #C6A667;
+      margin-bottom: 1.5rem;
+      opacity: 0.5;
+    }
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #0A1A44;
+      margin-bottom: 1rem;
+    }
+    .empty-state p {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .products-hero h1 { font-size: 2.5rem; }
+      .filter-container { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: 1fr; padding: 2rem 1rem; }
+      .product-image-wrapper { height: 250px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="logo">LUXE</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html" class="nav-icon">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-count" style="display: none;">0</span>
+        </a></li>
+        <li class="auth-links"></li>
+      </ul>
+      <div class="menu-toggle"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="products-hero">
+    <h1>Luxury Collection</h1>
+    <p>Discover our curated selection of premium products, crafted for those who appreciate the finer things in life</p>
+  </section>
+
+  <!-- Filters Section -->
+  <section class="filters-section">
+    <div class="filter-container">
+      <div class="filter-group">
+        <label>Category</label>
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Fashion">Fashion</option>
+          <option value="Jewelry">Jewelry</option>
+          <option value="Watches">Watches</option>
+          <option value="Home & Living">Home & Living</option>
+          <option value="Beauty">Beauty</option>
+          <option value="Sports">Sports</option>
+          <option value="Books">Books</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Price</label>
+        <input type="number" id="minPrice" placeholder="$0">
+      </div>
+      <div class="filter-group">
+        <label>Max Price</label>
+        <input type="number" id="maxPrice" placeholder="$10,000">
+      </div>
+      <div class="filter-group">
+        <label>Search</label>
+        <input type="text" id="searchInput" placeholder="Search luxury items...">
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <div class="products-grid" id="productsGrid"></div>
+
+  <footer class="footer">
+    <div class="footer-bottom"><p>&copy; 2024 LUXE. All rights reserved.</p></div>
+  </footer>
+
+  <script src="js/utils.js"></script>
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({ 
+      duration: 1.4, 
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
+      smoothWheel: true,
+      smoothTouch: false
+    });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    // Stagger animation delay calculator
+    let animationDelay = 0;
+
+    async function loadProducts() {
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = '<div class="loader-container"><div class="luxury-loader"></div></div>';
+      animationDelay = 0;
+
+      const filters = {
+        category: document.getElementById('categoryFilter').value,
+        minPrice: document.getElementById('minPrice').value,
+        maxPrice: document.getElementById('maxPrice').value,
+        search: document.getElementById('searchInput').value
+      };
+
+      Object.keys(filters).forEach(key => !filters[key] && delete filters[key]);
+
+      try {
+        const data = await API.getProducts(filters);
+        if (data.success && data.products && data.products.length > 0) {
+          grid.innerHTML = data.products.map((product, index) => {
+            const delay = index * 0.1;
+            return `
+              <div class="luxury-product-card" onclick="window.location.href='product-details.html?id=${product._id}'" style="animation-delay: ${delay}s">
+                <div class="product-image-wrapper">
+                  <span class="product-badge">Premium</span>
+                  <img src="${product.imageUrl}" alt="${product.name}">
+                </div>
+                <div class="product-content">
+                  <div class="product-category">${product.category}</div>
+                  <h3 class="product-title">${product.name}</h3>
+                  <div class="product-price-section">
+                    <div class="product-price">${formatCurrency(product.price)}</div>
+                    <div class="product-rating">
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star"></i>
+                      <i class="fas fa-star-half-alt"></i>
+                    </div>
+                  </div>
+                  <div class="product-actions">
+                    <button class="btn-add-cart" onclick="event.stopPropagation(); addToCartQuick('${product._id}')">
+                      <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                    <button class="btn-wishlist" onclick="event.stopPropagation();">
+                      <i class="far fa-heart"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-shopping-bag"></i>
+              <h3>No Products Found</h3>
+              <p>Try adjusting your filters or search terms</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Error loading products:', error);
+        grid.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-exclamation-circle"></i>
+            <h3>Error Loading Products</h3>
+            <p>Please check your connection and try again</p>
+          </div>
+        `;
+      }
+    }
+
+    async function addToCartQuick(productId) {
+      if (!isLoggedIn()) {
+        showNotification('Please login to add items to cart', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+        return;
+      }
+      try {
+        const data = await API.addToCart(productId, 1);
+        if (data.success) {
+          showNotification('Product added to cart!', 'success');
+          updateCartCount();
+        } else {
+          showNotification(data.message || 'Failed to add to cart', 'error');
+        }
+      } catch (error) {
+        showNotification('Error adding to cart', 'error');
+      }
+    }
+
+    document.getElementById('categoryFilter').addEventListener('change', loadProducts);
+    document.getElementById('minPrice').addEventListener('change', loadProducts);
+    document.getElementById('maxPrice').addEventListener('change', loadProducts);
+    document.getElementById('searchInput').addEventListener('input', debounce(loadProducts, 500));
+
+    function debounce(func, wait) {
+      let timeout;
+      return function() {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, arguments), wait);
+      };
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('category')) {
+      document.getElementById('categoryFilter').value = urlParams.get('category');
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add/Edit Product | Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="../index.html" class="logo">LUXE ADMIN</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="add-product.html">Add Product</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="../index.html">View Site</a></li>
+        <li class="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container" style="max-width: 800px;">
+      <div class="card" style="padding: 3rem;">
+        <h1 style="text-align: center; color: #0A1A44; margin-bottom: 2rem;" id="pageTitle">Add New Product</h1>
+        
+        <form id="productForm">
+          <div class="form-group">
+            <label class="form-label">Product Name *</label>
+            <input type="text" id="name" class="form-input" placeholder="Enter product name" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description *</label>
+            <textarea id="description" class="form-input" rows="4" placeholder="Enter product description" required></textarea>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label class="form-label">Price ($) *</label>
+              <input type="number" id="price" class="form-input" placeholder="0.00" step="0.01" min="0" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Stock *</label>
+              <input type="number" id="stock" class="form-input" placeholder="0" min="0" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select id="category" class="form-select" required>
+              <option value="">Select Category</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Home & Living">Home & Living</option>
+              <option value="Beauty">Beauty</option>
+              <option value="Sports">Sports</option>
+              <option value="Books">Books</option>
+              <option value="Jewelry">Jewelry</option>
+              <option value="Watches">Watches</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Image URL *</label>
+            <input type="url" id="imageUrl" class="form-input" placeholder="https://example.com/image.jpg" required>
+            <p style="color: #666; font-size: 0.9rem; margin-top: 0.5rem;">Paste a direct link to the product image</p>
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn" style="flex: 1;" id="submitBtn">Add Product</button>
+            <a href="dashboard.html" class="btn-outline btn" style="flex: 1; display: flex; align-items: center; justify-content: center;">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom"><p>&copy; 2024 LUXE Admin Panel. All rights reserved.</p></div>
+  </footer>
+
+  <script src="../js/utils.js"></script>
+  <script>
+    // Initialize Lenis Smooth Scroll
+    const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    if (!checkAdminAuth()) { window.location.href = '../login.html'; }
+
+    let editMode = false;
+    let productId = null;
+
+    // Check if editing
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('id')) {
+      editMode = true;
+      productId = params.get('id');
+      document.getElementById('pageTitle').textContent = 'Edit Product';
+      document.getElementById('submitBtn').textContent = 'Update Product';
+      loadProduct();
+    }
+
+    async function loadProduct() {
+      try {
+        const data = await API.getProduct(productId);
+        if (data.success && data.product) {
+          const p = data.product;
+          document.getElementById('name').value = p.name;
+          document.getElementById('description').value = p.description;
+          document.getElementById('price').value = p.price;
+          document.getElementById('stock').value = p.stock;
+          document.getElementById('category').value = p.category;
+          document.getElementById('imageUrl').value = p.imageUrl;
+        }
+      } catch (error) {
+        showNotification('Error loading product', 'error');
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const productData = {
+        name: document.getElementById('name').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        price: parseFloat(document.getElementById('price').value),
+        stock: parseInt(document.getElementById('stock').value),
+        category: document.getElementById('category').value,
+        imageUrl: document.getElementById('imageUrl').value.trim()
+      };
+
+      // Validation
+      if (!productData.name || !productData.description || !productData.imageUrl) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+      }
+
+      if (productData.price <= 0) {
+        showNotification('Price must be greater than 0', 'error');
+        return;
+      }
+
+      if (productData.stock < 0) {
+        showNotification('Stock cannot be negative', 'error');
+        return;
+      }
+
+      try {
+        let data;
+        if (editMode) {
+          data = await API.updateProduct(productId, productData);
+        } else {
+          data = await API.createProduct(productData);
+        }
+
+        if (data.success) {
+          showNotification(`Product ${editMode ? 'updated' : 'created'} successfully!`, 'success');
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 1500);
+        } else {
+          showNotification(data.message || `Failed to ${editMode ? 'update' : 'create'} product`, 'error');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showNotification(`Error ${editMode ? 'updating' : 'creating'} product`, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
