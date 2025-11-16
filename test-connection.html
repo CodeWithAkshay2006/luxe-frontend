@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backend Connection Test</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #0A1A44 0%, #1a2d5a 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #0A1A44;
+      margin-bottom: 20px;
+      font-size: 2rem;
+    }
+    .status {
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-weight: 600;
+    }
+    .success {
+      background: #4CAF50;
+      color: white;
+    }
+    .error {
+      background: #f44336;
+      color: white;
+    }
+    .info {
+      background: #C6A667;
+      color: #0A1A44;
+    }
+    button {
+      background: #C6A667;
+      color: #0A1A44;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 10px 5px;
+    }
+    button:hover {
+      background: #B39558;
+    }
+    pre {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+    .test-item {
+      margin: 20px 0;
+      padding: 15px;
+      border-left: 4px solid #C6A667;
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔍 Backend Connection Test</h1>
+    
+    <button onclick="testBackend()">Test Backend Connection</button>
+    <button onclick="testProducts()">Test Products API</button>
+    <button onclick="clearResults()">Clear Results</button>
+    
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const API_URL = 'https://luxe-backend-kuu9.onrender.com';
+    const resultsDiv = document.getElementById('results');
+
+    function addResult(message, type = 'info') {
+      const div = document.createElement('div');
+      div.className = `status ${type}`;
+      div.innerHTML = message;
+      resultsDiv.appendChild(div);
+    }
+
+    function addTestItem(title, content) {
+      const div = document.createElement('div');
+      div.className = 'test-item';
+      div.innerHTML = `<strong>${title}</strong><pre>${content}</pre>`;
+      resultsDiv.appendChild(div);
+    }
+
+    function clearResults() {
+      resultsDiv.innerHTML = '';
+    }
+
+    async function testBackend() {
+      clearResults();
+      addResult('⏳ Testing backend connection...', 'info');
+      
+      try {
+        const response = await fetch(`${API_URL}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          addResult('✅ Backend is running successfully!', 'success');
+          addTestItem('Backend Response', JSON.stringify(data, null, 2));
+        } else {
+          addResult('⚠️ Backend responded but returned error', 'error');
+          addTestItem('Response', JSON.stringify(data, null, 2));
+        }
+      } catch (error) {
+        addResult('❌ Backend connection failed!', 'error');
+        addResult(`Error: ${error.message}`, 'error');
+        addResult('Make sure backend is running on http://localhost:5000', 'info');
+      }
+    }
+
+    async function testProducts() {
+      clearResults();
+      addResult('⏳ Testing products API...', 'info');
+      
+      try {
+        const response = await fetch(`${API_URL}/api/products`);
+        const data = await response.json();
+        
+        if (data.success && data.products) {
+          addResult(`✅ Products API working! Found ${data.products.length} products`, 'success');
+          addTestItem('Products Response', JSON.stringify(data, null, 2));
+          
+          if (data.products.length === 0) {
+            addResult('ℹ️ No products in database. Use admin panel to add products.', 'info');
+          }
+        } else {
+          addResult('⚠️ Products API responded but returned no data', 'error');
+          addTestItem('Response', JSON.stringify(data, null, 2));
+        }
+      } catch (error) {
+        addResult('❌ Products API failed!', 'error');
+        addResult(`Error: ${error.message}`, 'error');
+      }
+    }
+
+    // Auto-test on load
+    window.addEventListener('DOMContentLoaded', () => {
+      testBackend();
+    });
+  </script>
+</body>
+</html>

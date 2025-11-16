@@ -461,7 +461,9 @@
       const grid = document.getElementById('productsGrid');
       
       try {
+        console.log('Fetching products from backend...');
         const data = await API.getProducts();
+        console.log('Products response:', data);
         
         if (data.success && data.products && data.products.length > 0) {
           const featuredProducts = data.products.slice(0, 8);

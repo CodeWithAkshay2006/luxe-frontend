@@ -1,5 +1,20 @@
 // API Configuration
-const API_URL = 'http://localhost:5000/api';
+// Use deployed backend on Render or fallback to localhost
+const API_URL = 'https://luxe-backend-kuu9.onrender.com/api';
+
+// Test API connection
+const testAPIConnection = async () => {
+  try {
+    const response = await fetch('https://luxe-backend-kuu9.onrender.com');
+    const data = await response.json();
+    console.log('✅ Backend connected:', data.message);
+    return true;
+  } catch (error) {
+    console.error('❌ Backend connection failed:', error);
+    console.error('Please ensure backend is accessible at https://luxe-backend-kuu9.onrender.com');
+    return false;
+  }
+};
 
 // Utility Functions
 const API = {
@@ -59,14 +74,30 @@ const API = {
 
   // Product endpoints
   getProducts: async (filters = {}) => {
-    const queryString = new URLSearchParams(filters).toString();
-    const response = await fetch(`${API_URL}/products${queryString ? '?' + queryString : ''}`);
-    return response.json();
+    try {
+      const queryString = new URLSearchParams(filters).toString();
+      const response = await fetch(`${API_URL}/products${queryString ? '?' + queryString : ''}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      return { success: false, message: 'Failed to fetch products. Please check your connection.' };
+    }
   },
 
   getProduct: async (id) => {
-    const response = await fetch(`${API_URL}/products/${id}`);
-    return response.json();
+    try {
+      const response = await fetch(`${API_URL}/products/${id}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching product:', error);
+      return { success: false, message: 'Failed to fetch product details.' };
+    }
   },
 
   createProduct: async (productData) => {
@@ -338,6 +369,9 @@ function formatCurrency(amount) {
 
 // Initialize common functionality
 document.addEventListener('DOMContentLoaded', () => {
+  // Test backend connection
+  testAPIConnection();
+  
   updateNavbar();
   updateCartCount();
   
