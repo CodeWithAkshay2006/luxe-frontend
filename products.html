@@ -432,7 +432,12 @@
 
     async function loadProducts() {
       const grid = document.getElementById('productsGrid');
-      grid.innerHTML = '<div class="loader-container"><div class="luxury-loader"></div></div>';
+      grid.innerHTML = `
+        <div class="loader-container">
+          <div class="luxury-loader"></div>
+          <p style="text-align: center; color: #666; margin-top: 1rem;">Loading products...</p>
+        </div>
+      `;
       animationDelay = 0;
 
       const filters = {

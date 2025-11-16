@@ -1,17 +1,17 @@
 // API Configuration
 // Use deployed backend on Render or fallback to localhost
-const API_URL = 'https://luxe-backend-kuu9.onrender.com/api';
+const API_URL = 'https://luxe-backend-ssjm.onrender.com/api';
 
 // Test API connection
 const testAPIConnection = async () => {
   try {
-    const response = await fetch('https://luxe-backend-kuu9.onrender.com');
+    const response = await fetch('https://luxe-backend-ssjm.onrender.com');
     const data = await response.json();
     console.log('✅ Backend connected:', data.message);
     return true;
   } catch (error) {
     console.error('❌ Backend connection failed:', error);
-    console.error('Please ensure backend is accessible at https://luxe-backend-kuu9.onrender.com');
+    console.error('Please ensure backend is accessible at https://luxe-backend-ssjm.onrender.com');
     return false;
   }
 };
