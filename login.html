@@ -46,11 +46,6 @@
           Don't have an account? 
           <a href="signup.html" style="color: #C6A667; font-weight: 600;">Sign Up</a>
         </p>
-
-        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #f0f0f0;">
-          <p style="text-align: center; color: #666; margin-bottom: 1rem;">Admin Login</p>
-          <button onclick="adminLogin()" class="btn-secondary btn" style="width: 100%;">Login as Admin</button>
-        </div>
       </div>
     </div>
   </section>
@@ -115,13 +110,6 @@
         submitBtn.textContent = 'Login';
       }
     });
-
-    // Admin login helper
-    async function adminLogin() {
-      document.getElementById('email').value = 'admin@luxury.com';
-      document.getElementById('password').value = 'Aksh@2025';
-      showNotification('Admin credentials filled. Click Login to continue.', 'info');
-    }
   </script>
 </body>
 </html>
